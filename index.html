@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مختبر حالات المادة – الصف الثالث</title>
+<style>
+  :root {
+    --ink: #1f2a37; --muted: #5b6675; --bg: #f4f7fb; --card: #ffffff; --line: #d9e1ea;
+    --blue: #2f6fb3; --blue-soft: #e3eefa; --green: #2e8b57; --green-soft: #e3f4ea;
+    --orange: #d9822b; --orange-soft: #fdf0e1; --red: #c0392b; --red-soft: #fbe5e2;
+    --wood: #b5793f; --water: #4aa3df; --air: #9fb7cc;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Arial, Tahoma, sans-serif; background: var(--bg); color: var(--ink); font-size: 20px; line-height: 1.6; }
+  header { background: var(--blue); color: #fff; padding: 12px 20px; display: flex; align-items: center; gap: 14px; }
+  header h1 { margin: 0; font-size: 24px; flex: 1; }
+  header button { background: rgba(255,255,255,.18); color: #fff; border: 0; border-radius: 10px; padding: 8px 14px; font-size: 18px; cursor: pointer; font-family: inherit; }
+  main { max-width: 1000px; margin: 0 auto; padding: 18px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px; margin-bottom: 16px; }
+  h2 { margin: 0 0 10px; font-size: 24px; }
+  h3 { margin: 0 0 8px; font-size: 21px; }
+  .muted { color: var(--muted); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
+  .tile { background: var(--card); border: 2px solid var(--line); border-radius: 18px; padding: 18px; text-align: center; cursor: pointer; font-family: inherit; font-size: 20px; color: var(--ink); }
+  .tile:hover, .tile:focus { border-color: var(--blue); outline: none; }
+  .tile .ico { font-size: 46px; display: block; }
+  .tile small { display: block; color: var(--muted); font-size: 16px; }
+  .btn { font-family: inherit; font-size: 20px; border: 0; border-radius: 12px; padding: 10px 18px; cursor: pointer; background: var(--blue); color: #fff; margin: 4px; }
+  .btn.alt { background: var(--blue-soft); color: var(--blue); }
+  .btn.green { background: var(--green); } .btn.orange { background: var(--orange); }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .btn.sel { outline: 4px solid var(--orange); }
+  .sym { font-size: 34px; width: 72px; height: 64px; padding: 0; font-weight: bold; }
+  .ltr { direction: ltr; unicode-bidi: isolate; display: inline-block; }
+  .msg { border-radius: 12px; padding: 10px 14px; margin-top: 10px; display: none; }
+  .msg.ok { display: block; background: var(--green-soft); color: #1d5e3a; }
+  .msg.no { display: block; background: var(--red-soft); color: #8e2a1f; }
+  .msg.info { display: block; background: var(--blue-soft); color: #1f4f80; }
+  .compare { display: flex; justify-content: center; align-items: center; gap: 18px; font-size: 44px; font-weight: bold; margin: 10px 0; direction: rtl; }
+  .compare .hole { width: 70px; height: 70px; border: 3px dashed var(--muted); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 40px; }
+  table.pv { border-collapse: collapse; margin: 10px auto; direction: ltr; font-size: 30px; }
+  table.pv th, table.pv td { border: 2px solid var(--line); padding: 6px 22px; text-align: center; }
+  table.pv th { font-size: 18px; background: var(--blue-soft); direction: rtl; }
+  table.pv td.hl-eq { background: #fff7d1; } table.pv td.hl-win { background: var(--green-soft); }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .tabs button { flex: 1; min-width: 150px; }
+  .steps { counter-reset: s; padding: 0; list-style: none; margin: 0; }
+  .step { border-right: 5px solid var(--line); padding: 6px 12px; margin: 10px 0; }
+  .step.active { border-color: var(--blue); }
+  .step.done { border-color: var(--green); }
+  .step.locked { opacity: .4; pointer-events: none; }
+  input.num { font-family: inherit; font-size: 24px; width: 110px; text-align: center; padding: 6px; border: 2px solid var(--line); border-radius: 10px; }
+  input.name { font-family: inherit; font-size: 22px; padding: 8px; border: 2px solid var(--line); border-radius: 10px; width: 260px; }
+  select { font-family: inherit; font-size: 20px; padding: 4px 8px; border-radius: 8px; border: 2px solid var(--line); }
+  .scene { background: #fbfcfe; border: 1px solid var(--line); border-radius: 14px; text-align: center; padding: 8px; }
+  .scene svg { max-width: 100%; height: auto; direction: ltr; }
+  .vars { display: flex; gap: 8px; flex-wrap: wrap; }
+  .vars span { background: var(--blue-soft); border-radius: 10px; padding: 4px 10px; font-size: 18px; }
+  table.data { width: 100%; border-collapse: collapse; font-size: 19px; }
+  table.data th, table.data td { border: 1px solid var(--line); padding: 6px; text-align: center; }
+  table.data th { background: var(--blue-soft); }
+  .bins { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 12px; }
+  .bin { border: 3px dashed var(--line); border-radius: 16px; min-height: 150px; padding: 8px; text-align: center; cursor: pointer; background: #fff; font-family: inherit; font-size: 20px; color: var(--ink); }
+  .bin.ready { border-color: var(--orange); background: var(--orange-soft); }
+  .bin .in { font-size: 30px; }
+  .items { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+  .item { background: #fff; border: 2px solid var(--line); border-radius: 14px; padding: 6px 12px; font-family: inherit; font-size: 20px; cursor: pointer; color: var(--ink); }
+  .item .e { font-size: 30px; display: block; }
+  .item.sel { border-color: var(--orange); background: var(--orange-soft); }
+  .opt { display: block; width: 100%; text-align: right; background: #fff; color: var(--ink); border: 2px solid var(--line); }
+  .lvl-green { border-top: 10px solid var(--green); } .lvl-blue { border-top: 10px solid var(--blue); } .lvl-orange { border-top: 10px solid var(--orange); }
+  .q { margin: 14px 0; }
+  .bank { background: #fffbe8; border: 1px solid #f0e2a8; border-radius: 10px; padding: 6px 12px; font-size: 18px; }
+  footer { text-align: center; color: var(--muted); font-size: 15px; padding: 16px; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🔬 مختبر حالات المادة</h1>
+  <button id="homeBtn" onclick="go('home')">الرئيسية</button>
+</header>
+<main id="app"></main>
+<footer>درس «المواد الصلبة والسائلة والغازية» – الصف الثالث الابتدائي – تكامل العلوم والرياضيات</footer>
+
+<script>
+/* ---------- helpers ---------- */
+const AR = '٠١٢٣٤٥٦٧٨٩';
+const ar = n => String(n).replace(/\d/g, d => AR[d]);
+const parseNum = s => { s = String(s || '').trim().replace(/[٠-٩]/g, d => AR.indexOf(d)).replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)); return /^\d+$/.test(s) ? parseInt(s, 10) : NaN; };
+const $ = id => document.getElementById(id);
+const app = $('app');
+function say(id, kind, text) { const m = $(id); m.className = 'msg ' + kind; m.innerHTML = text; }
+// symbol semantics: 'A' = first number is bigger, 'B' = second is bigger, 'E' = equal.
+// Expressions are laid out right-to-left (first number on the right), as Arabic text renders «250 > 240».
+// The glyph is drawn in an isolated LTR span, so we pick the visual shape whose opening faces the bigger number.
+const SYM = { A: '&lt;', B: '&gt;', E: '=' };
+const symOf = (a, b) => a > b ? 'A' : a < b ? 'B' : 'E';
+function symButtons(prefix, handler) {
+  return ['A', 'B', 'E'].map(k => `<button class="btn alt sym" id="${prefix}-${k}" onclick="${handler}('${k}')"><span class="ltr">${SYM[k]}</span></button>`).join('');
+}
+
+/* ---------- router ---------- */
+function go(r) { location.hash = r; }
+window.addEventListener('hashchange', route);
+function route() {
+  const r = (location.hash || '#home').slice(1);
+  window.scrollTo(0, 0);
+  if (r === 'symbols') return Symbols.start();
+  if (r === 'lab') return Lab.start();
+  if (r === 'sort') return Sort.start();
+  if (r === 'video') return video();
+  if (r === 'exit') return Exit.start();
+  home();
+}
+function video() {
+  app.innerHTML = `<div class="card"><h2>🎬 جسيمات المادة: لماذا اختلف ما حدث لحمولة أحمد؟</h2>
+    <video id="vid" src="states-of-matter.mp4" controls preload="metadata" style="width:100%;border-radius:12px;background:#000"></video>
+    <p class="muted">يوقف المعلم المقطع بعد كل حالة، ويسأل: ماذا لاحظت على الجسيمات؟</p></div>`;
+}
+function home() {
+  app.innerHTML = `
+  <div class="card"><h2>مرحبًا بك في مختبر حالات المادة</h2>
+  <p class="muted">نساعد أحمد على فهم ما حدث لحمولته: سقطت الألعاب الخشبية، وانسكب الماء، وتسرّب الهواء من البالونات.</p></div>
+  <div class="grid">
+    <button class="tile" onclick="go('symbols')"><span class="ico">🔢</span>تحدّي الرموز<small>مقارنة الأعداد باستخدام (&gt;، &lt;، =)</small></button>
+    <button class="tile" onclick="go('lab')"><span class="ico">🧪</span>المختبر الافتراضي<small>نقيس المادة قبل نقلها وبعده</small></button>
+    <button class="tile" onclick="go('video')"><span class="ico">🎬</span>مقطع: جسيمات المادة<small>لماذا اختلف ما حدث لحمولة أحمد؟</small></button>
+    <button class="tile" onclick="go('sort')"><span class="ico">🧺</span>صنّف حمولة أحمد<small>صلبة أم سائلة أم غازية؟</small></button>
+    <button class="tile" onclick="go('exit')"><span class="ico">🎫</span>بطاقة الخروج<small>بطاقة فردية بثلاثة مستويات</small></button>
+  </div>`;
+}
+
+/* =========================================================
+   1) تحدّي الرموز
+   ========================================================= */
+const Symbols = {
+  pairs: [[300, 330], [250, 250], [500, 450]],
+  i: 0, step: 0, tries: 0,
+  start() { this.i = -1; this.step = 0; this.renderDemo(); },
+  pvTable(a, b, upto, win) {
+    const da = String(a).padStart(3, '0').split(''), db = String(b).padStart(3, '0').split('');
+    const cls = (k) => k < upto ? 'hl-eq' : (k === upto && win ? 'hl-win' : '');
+    const row = d => d.map((x, k) => `<td class="${cls(k)}">${ar(x)}</td>`).join('');
+    return `<table class="pv"><tr><th>المئات</th><th>العشرات</th><th>الآحاد</th></tr><tr>${row(da)}</tr><tr>${row(db)}</tr></table>`;
+  },
+  renderDemo() {
+    const a = 250, b = 240;
+    const texts = [
+      'نكتب العددين في لوحة المنازل، ونبدأ المقارنة من المنزلة الكبرى (المئات).',
+      `المئات: ${ar(2)} = ${ar(2)} متساوية، فننتقل إلى العشرات.`,
+      `العشرات: ${ar(5)} أكبر من ${ar(4)}، إذن ${ar(250)} أكبر من ${ar(240)}.`,
+      'فتحة الرمز تتجه دائمًا نحو العدد الأكبر.'
+    ];
+    app.innerHTML = `
+    <div class="card"><h2>مثال المعلم (أنا أنفّذ)</h2>
+      <div class="compare"><span>${ar(a)}</span><span class="hole">${this.step >= 3 ? `<span class="ltr">${SYM.A}</span>` : ''}</span><span>${ar(b)}</span></div>
+      ${this.pvTable(a, b, -1, false)}
+      <div class="msg info" style="display:block">${texts.slice(0, this.step + 1).join('<br>')}</div>
+      <p style="text-align:center">
+        ${this.step < 3 ? `<button class="btn" onclick="Symbols.step++;Symbols.renderDemo()">الخطوة التالية</button>`
+                        : `<button class="btn green" onclick="Symbols.next()">نحن ننفّذ ←</button>`}
+      </p>
+    </div>`;
+    // highlight: step1 → hundreds equal; step2+ → hundreds equal + tens win
+    const cells = app.querySelectorAll('table.pv td');
+    cells.forEach(c => c.className = '');
+    if (this.step >= 1) { cells[0].className = 'hl-eq'; cells[3].className = 'hl-eq'; }
+    if (this.step >= 2) { cells[1].className = 'hl-win'; cells[4].className = 'hl-win'; }
+  },
+  next() { this.i++; this.tries = 0; this.answered = false; if (this.i >= this.pairs.length) return this.done(); this.render(); },
+  render() {
+    const [a, b] = this.pairs[this.i];
+    app.innerHTML = `
+    <div class="card"><h2>نحن ننفّذ: الزوج ${ar(this.i + 1)} من ${ar(this.pairs.length)}</h2>
+      <p>اختر الرمز المناسب، ثم بيّن المنزلة التي حسمت المقارنة.</p>
+      <div class="compare"><span>${ar(a)}</span><span class="hole" id="hole"></span><span>${ar(b)}</span></div>
+      <p style="text-align:center">${symButtons('s', 'Symbols.pick')}</p>
+      <div id="why" class="hidden" style="text-align:center">
+        <p>أي منزلة حسمت المقارنة؟</p>
+        <button class="btn alt" onclick="Symbols.why(0)">المئات</button>
+        <button class="btn alt" onclick="Symbols.why(1)">العشرات</button>
+        <button class="btn alt" onclick="Symbols.why(2)">الآحاد</button>
+        <button class="btn alt" onclick="Symbols.why(3)">كل المنازل متساوية</button>
+      </div>
+      <p style="text-align:center"><button class="btn alt" onclick="Symbols.showPV()">أرني لوحة المنازل</button></p>
+      <div id="pv"></div>
+      <div id="m" class="msg"></div>
+      <p style="text-align:center" id="nx" class="hidden"><button class="btn green" onclick="Symbols.next()">التالي ←</button></p>
+    </div>`;
+  },
+  showPV() { const [a, b] = this.pairs[this.i]; $('pv').innerHTML = this.pvTable(a, b, -1, false); },
+  pick(k) {
+    const [a, b] = this.pairs[this.i];
+    if (k === symOf(a, b)) {
+      $('hole').innerHTML = `<span class="ltr">${SYM[k]}</span>`;
+      say('m', 'ok', 'أحسنت! الرمز صحيح.');
+      $('why').classList.remove('hidden');
+    } else {
+      this.tries++;
+      say('m', 'no', 'حاول مرة أخرى: ابدأ بالمئات، وتذكّر أن فتحة الرمز تتجه نحو العدد الأكبر.');
+      if (this.tries >= 2) this.showPV();
+    }
+  },
+  why(p) {
+    const [a, b] = this.pairs[this.i];
+    const da = String(a).padStart(3, '0'), db = String(b).padStart(3, '0');
+    let k = 0; while (k < 3 && da[k] === db[k]) k++;
+    if (p === k) { say('m', 'ok', 'صحيح! هذه المنزلة هي التي حسمت المقارنة.'); $('nx').classList.remove('hidden'); this.showPV(); }
+    else say('m', 'no', 'قارن المنازل واحدة واحدة، من المئات إلى الآحاد.');
+  },
+  done() {
+    app.innerHTML = `<div class="card" style="text-align:center"><h2>🎉 أنهيتم تحدّي الرموز</h2>
+    <p>الآن نستخدم الرموز لمقارنة قراءات التجربة في المختبر الافتراضي.</p>
+    <button class="btn green" onclick="go('lab')">إلى المختبر الافتراضي ←</button></div>`;
+  }
+};
+
+/* =========================================================
+   2) المختبر الافتراضي + ورقة البيانات الرقمية
+   ========================================================= */
+const ST = {
+  wood:  { name: 'القطعة الخشبية', ico: '🪵', unit: 'سم', before: 8, after: 8 },
+  water: { name: 'الماء', ico: '💧', unit: 'مل', before: 250, after: 250 },
+  air:   { name: 'الهواء', ico: '🎈', unit: 'مل', before: 60, after: 40 }
+};
+const Lab = {
+  s: null,
+  reset() {
+    this.s = { prediction: null, tab: 'wood' };
+    for (const k in ST) this.s[k] = { step: 0, before: null, after: null, sym: null, shape: null, vol: null, acts: {}, done: false };
+  },
+  start() { if (!this.s) this.reset(); this.s.prediction === null ? this.renderPredict() : this.render(); },
+  varsBar() {
+    return `<div class="vars"><span>نغيّر: الوعاء</span><span>نقيس: الطول أو الحجم قبل النقل وبعده</span><span>نثبّت: المادة نفسها</span></div>`;
+  },
+  renderPredict() {
+    app.innerHTML = `
+    <div class="card"><h2>قبل أن نبدأ: نتوقّع</h2>
+      <p><b>سؤال الاستقصاء:</b> ماذا يحدث لشكل المادة وحجمها عندما ننقلها من وعاء إلى آخر؟</p>
+      ${this.varsBar()}
+      <p style="margin-top:14px"><b>توقّع مجموعتنا:</b> هل يتغيّر حجم الماء إذا صببناه في صحن عريض؟</p>
+      <button class="btn alt" onclick="Lab.predict('change')">سيتغيّر</button>
+      <button class="btn alt" onclick="Lab.predict('same')">لن يتغيّر</button>
+      <p class="muted">لا توجد إجابة خاطئة الآن، فالتجربة هي التي ستخبرنا.</p>
+    </div>`;
+  },
+  predict(p) { this.s.prediction = p; this.render(); },
+  render() {
+    const t = this.s.tab;
+    const tabs = Object.keys(ST).map(k => `<button class="btn ${k === t ? '' : 'alt'}" onclick="Lab.s.tab='${k}';Lab.render()">${ST[k].ico} ${ST[k].name} ${this.s[k].done ? '✓' : ''}</button>`).join('');
+    const allDone = Object.keys(ST).every(k => this.s[k].done);
+    app.innerHTML = `
+    <div class="card">${this.varsBar()}</div>
+    <div class="tabs">${tabs}</div>
+    <div class="card">
+      <div class="scene" id="scene"></div>
+      <div id="m" class="msg"></div>
+      <div id="stepsBox"></div>
+    </div>
+    <p style="text-align:center"><button class="btn green" ${allDone ? '' : 'disabled'} onclick="Lab.sheet()">ورقة بياناتنا ←</button>
+    <button class="btn alt" onclick="if(confirm('بدء تجربة جديدة؟ ستُمسح البيانات.')){Lab.reset();Lab.start();}">تجربة جديدة</button></p>`;
+    this.drawScene(); this.drawSteps();
+  },
+  /* ----- scenes ----- */
+  drawScene(mode) {
+    const t = this.s.tab, st = this.s[t];
+    const where = mode || st.where || 'start';
+    let svg = '';
+    if (t === 'wood') {
+      if (where === 'start' || where === 'ruler') svg = this.ruler();
+      else if (where === 'cup') svg = this.vessel('cup', 'wood');
+      else svg = this.vessel('bowl', 'wood');
+    } else if (t === 'water') {
+      if (where === 'start' || where === 'cyl') svg = this.cylinder(250);
+      else svg = this.vessel(where, 'water');
+    } else {
+      svg = where === 'balloon' ? this.balloon(st.squeezed) : this.syringe(st.vol ?? 60, st.closed);
+    }
+    $('scene').innerHTML = svg;
+  },
+  ruler() {
+    let s = `<svg viewBox="0 0 600 170" width="600">`;
+    s += `<rect x="40" y="95" width="520" height="55" fill="#f6e7b8" stroke="#a88a3a"/>`;
+    for (let i = 0; i <= 100; i++) {
+      const x = 50 + i * 5, h = i % 10 === 0 ? 22 : (i % 5 === 0 ? 15 : 9);
+      s += `<line x1="${x}" y1="95" x2="${x}" y2="${95 + h}" stroke="#5a4a1a" stroke-width="${i % 10 === 0 ? 2 : 1}"/>`;
+      if (i % 10 === 0) s += `<text x="${x}" y="142" font-size="16" text-anchor="middle" fill="#3a2f10">${ar(i / 10)}</text>`;
+    }
+    s += `<text x="575" y="128" font-size="14" fill="#3a2f10">سم</text>`;
+    s += `<rect x="50" y="45" width="400" height="48" rx="4" fill="${'#c58a4f'}" stroke="#7a4b1e" stroke-width="2"/>`;
+    s += `<line x1="70" y1="60" x2="430" y2="58" stroke="#a46a33"/><line x1="70" y1="76" x2="430" y2="79" stroke="#a46a33"/>`;
+    return s + `</svg>`;
+  },
+  cylinder(v) {
+    // 0..300 mL → 300 px
+    const top = 20, base = 330, x = 250, w = 80;
+    let s = `<svg viewBox="0 0 600 360" width="520">`;
+    const y = base - v;
+    s += `<path d="M${x} ${y} Q${x + w / 2} ${y + 8} ${x + w} ${y} L${x + w} ${base} L${x} ${base} Z" fill="#7cc0ec" opacity=".85"/>`;
+    s += `<rect x="${x}" y="${top}" width="${w}" height="${base - top}" fill="none" stroke="#557" stroke-width="3"/>`;
+    s += `<rect x="${x - 25}" y="${base}" width="${w + 50}" height="12" fill="#557"/>`;
+    for (let m = 0; m <= 300; m += 10) {
+      const yy = base - m, big = m % 50 === 0;
+      s += `<line x1="${x}" y1="${yy}" x2="${x + (big ? 28 : 16)}" y2="${yy}" stroke="#223" stroke-width="${big ? 2 : 1}"/>`;
+      if (big) s += `<text x="${x - 8}" y="${yy + 6}" font-size="16" text-anchor="end">${ar(m)}</text>`;
+    }
+    s += `<text x="${x + w + 12}" y="${top + 14}" font-size="16">مل</text>`;
+    s += `<line x1="${x + w}" y1="${y}" x2="${x + w + 40}" y2="${y}" stroke="#2f6fb3" stroke-dasharray="5 4"/><text x="${x + w + 46}" y="${y + 6}" font-size="17" fill="#2f6fb3">👁 العين في مستوى سطح الماء</text>`;
+    return s + `</svg>`;
+  },
+  vessel(kind, mat) {
+    let s = `<svg viewBox="0 0 600 260" width="520">`;
+    if (kind === 'cup') {
+      s += `<path d="M230 60 L250 230 L350 230 L370 60" fill="none" stroke="#557" stroke-width="3"/>`;
+      if (mat === 'wood') s += `<rect x="262" y="140" width="76" height="88" rx="4" fill="#c58a4f" stroke="#7a4b1e" stroke-width="2"/>`;
+      s += `<text x="300" y="255" font-size="18" text-anchor="middle">الكأس</text>`;
+    } else if (kind === 'bowl') {
+      s += `<path d="M120 120 Q300 270 480 120" fill="none" stroke="#557" stroke-width="3"/>`;
+      if (mat === 'wood') s += `<rect x="250" y="140" width="100" height="44" rx="4" fill="#c58a4f" stroke="#7a4b1e" stroke-width="2"/>`;
+      else s += `<path d="M150 145 Q300 248 450 145 Z" fill="#7cc0ec" opacity=".85"/>`;
+      s += `<text x="300" y="250" font-size="18" text-anchor="middle">الصحن العريض</text>`;
+    } else if (kind === 'box') {
+      s += `<rect x="170" y="70" width="260" height="150" fill="none" stroke="#557" stroke-width="3"/>`;
+      s += `<rect x="172" y="150" width="256" height="68" fill="#7cc0ec" opacity=".85"/>`;
+      s += `<text x="300" y="250" font-size="18" text-anchor="middle">العلبة</text>`;
+    }
+    return s + `</svg>`;
+  },
+  syringe(v, closed) {
+    // 0..60 mL → 6 px per mL, barrel from x=120
+    const x0 = 120, px = 6, end = x0 + v * px;
+    let s = `<svg viewBox="0 0 600 190" width="560">`;
+    s += `<rect x="${x0}" y="60" width="${60 * px + 10}" height="60" fill="#eef4fa" stroke="#557" stroke-width="3"/>`;
+    s += `<rect x="${x0 + 2}" y="62" width="${Math.max(0, v * px - 2)}" height="56" fill="#d6e6f5"/>`;
+    s += `<rect x="${x0 - 30}" y="82" width="30" height="16" fill="#eef4fa" stroke="#557" stroke-width="2"/>`;
+    s += `<rect x="${end}" y="64" width="12" height="52" fill="#6b7b8c"/><rect x="${end + 12}" y="84" width="${520 - end}" height="12" fill="#8a99a8"/><rect x="530" y="58" width="14" height="64" rx="3" fill="#6b7b8c"/>`;
+    for (let m = 0; m <= 60; m += 5) {
+      const x = x0 + m * px, big = m % 10 === 0;
+      s += `<line x1="${x}" y1="60" x2="${x}" y2="${60 + (big ? 20 : 11)}" stroke="#223" stroke-width="${big ? 2 : 1}"/>`;
+      if (big) s += `<text x="${x}" y="52" font-size="16" text-anchor="middle">${ar(m)}</text>`;
+    }
+    s += `<text x="${x0 - 45}" y="52" font-size="15">مل</text>`;
+    s += closed ? `<text x="${x0 - 60}" y="110" font-size="40">👆</text><text x="20" y="160" font-size="16" fill="#2e8b57">الطرف مغلق بالإصبع</text>`
+                : `<text x="20" y="160" font-size="16" fill="#c0392b">الطرف مفتوح</text>`;
+    return s + `</svg>`;
+  },
+  balloon(sq) {
+    const rx = sq ? 120 : 85, ry = sq ? 70 : 100;
+    let s = `<svg viewBox="0 0 600 260" width="460">`;
+    s += `<ellipse cx="300" cy="125" rx="${rx}" ry="${ry}" fill="#e74c3c" opacity=".85"/><path d="M292 ${125 + ry} L300 ${140 + ry} L308 ${125 + ry} Z" fill="#c0392b"/>`;
+    if (sq) s += `<text x="${300 - rx - 70}" y="140" font-size="52">🤚</text><text x="${300 + rx + 10}" y="140" font-size="52">🤚</text>`;
+    return s + `</svg>`;
+  },
+  /* ----- steps ----- */
+  drawSteps() {
+    const t = this.s.tab, st = this.s[t], u = ST[t].unit;
+    const cls = n => st.step > n ? 'step done' : st.step === n ? 'step active' : 'step locked';
+    const readBox = (n, which) => `<div class="${cls(n)}"><b>${which === 'before' ? 'اقرأ القياس قبل النقل' : 'اقرأ القياس بعد النقل'}:</b>
+      <input class="num" id="in-${which}" inputmode="numeric" value="${st[which] !== null ? ar(st[which]) : ''}"> ${u}
+      <button class="btn" onclick="Lab.read('${which}', ${n})">سجّل</button></div>`;
+    let acts = '';
+    if (t === 'wood') acts = `<button class="btn alt" onclick="Lab.act('cup')">ضعها في الكأس</button><button class="btn alt" onclick="Lab.act('bowl')">ضعها في الصحن</button><button class="btn alt" onclick="Lab.act('ruler')">أعدها إلى المسطرة</button>`;
+    if (t === 'water') acts = `<button class="btn alt" onclick="Lab.act('bowl')">صبّه في الصحن</button><button class="btn alt" onclick="Lab.act('box')">صبّه في العلبة</button><button class="btn alt" onclick="Lab.act('cyl')">أعده إلى الكأس المدرّجة</button>`;
+    if (t === 'air') acts = `<button class="btn alt" onclick="Lab.act('close')">${st.closed ? 'افتح الطرف' : 'أغلق الطرف بإصبعك'}</button><button class="btn alt" onclick="Lab.act('press')">اضغط المكبس</button><button class="btn alt" onclick="Lab.act('pull')">اسحب المكبس إلى ${ar(60)}</button>`;
+    const actHint = { wood: 'انقل القطعة إلى الكأس ثم إلى الصحن، ولاحظ شكلها، ثم أعدها إلى المسطرة.',
+                      water: 'صبّ الماء في الصحن ثم في العلبة، ولاحظ شكله، ثم أعده إلى الكأس المدرّجة.',
+                      air: 'أغلق طرف المحقنة بإصبعك، ثم اضغط المكبس ولاحظ ما يحدث.' }[t];
+    const yn = (field, label) => `${label} <button class="btn ${st[field] === true ? '' : 'alt'}" onclick="Lab.mark('${field}', true)">✓ نعم</button><button class="btn ${st[field] === false ? '' : 'alt'}" onclick="Lab.mark('${field}', false)">✗ لا</button>`;
+    $('stepsBox').innerHTML = `
+      ${readBox(0, 'before')}
+      <div class="${cls(1)}"><b>انقل المادة:</b> ${actHint}<br>${acts}</div>
+      ${readBox(2, 'after')}
+      <div class="${cls(3)}"><b>قارن القراءتين بالرمز:</b>
+        <div class="compare" style="font-size:30px"><span>${st.before !== null ? ar(st.before) : '…'}</span><span class="hole" style="width:56px;height:56px">${st.sym ? `<span class="ltr">${SYM[st.sym]}</span>` : ''}</span><span>${st.after !== null ? ar(st.after) : '…'}</span></div>
+        <p style="text-align:center">${symButtons('l', 'Lab.sym')}</p></div>
+      <div class="${cls(4)}"><b>ماذا لاحظت؟</b><br>${yn('shape', 'هل تغيّر الشكل؟')}<br>${yn('volm', 'هل تغيّر الحجم؟')}
+        ${t === 'air' ? `<p>ثم اضغط البالون برفق ولاحظ شكله: <button class="btn alt" onclick="Lab.squeeze()">اضغط البالون</button></p>` : ''}
+        <p><button class="btn green" onclick="Lab.finish()">انتهيت من هذه المادة ✓</button></p></div>`;
+  },
+  read(which, n) {
+    const t = this.s.tab, st = this.s[t], v = parseNum($('in-' + which).value);
+    if (isNaN(v)) return say('m', 'no', 'اكتب العدد الذي تقرؤه.');
+    if (which === 'after' && !this.moved()) return say('m', 'no', 'انقل المادة أولًا كما في الخطوات.');
+    const truth = ST[t][which];
+    if (v !== truth) {
+      const tip = t === 'water' ? 'انظر إلى التدريج والعين في مستوى سطح الماء.' : t === 'wood' ? 'ابدأ من الصفر، واقرأ الرقم عند نهاية القطعة.' : 'اقرأ الرقم عند حافة المكبس.';
+      return say('m', 'no', 'انظر مرة أخرى بدقة: ' + tip);
+    }
+    st[which] = v; st.step = Math.max(st.step, n + 1);
+    say('m', 'ok', 'سُجّلت القراءة: ' + ar(v) + ' ' + ST[t].unit);
+    this.drawSteps();
+  },
+  moved() {
+    const a = this.s[this.s.tab].acts, t = this.s.tab;
+    if (t === 'wood') return a.cup && a.bowl && a.ruler;
+    if (t === 'water') return a.bowl && a.box && a.cyl;
+    return a.pressedClosed;
+  },
+  act(k) {
+    const t = this.s.tab, st = this.s[t];
+    if (st.step < 1) return say('m', 'no', 'سجّل القراءة قبل النقل أولًا.');
+    if (t === 'air') {
+      if (k === 'close') { st.closed = !st.closed; }
+      if (k === 'pull') { st.vol = 60; say('m', 'info', 'سحبنا المكبس إلى ' + ar(60) + ' مل.'); }
+      if (k === 'press') {
+        if (!st.closed) { st.vol = 0; say('m', 'no', 'خرج الهواء من الفتحة! كما تسرّب هواء بالونات أحمد. اسحب المكبس إلى ' + ar(60) + ' وأغلق الطرف بإصبعك.'); }
+        else if ((st.vol ?? 60) === 60) { this.animateSyringe(60, 40); st.vol = 40; st.acts.pressedClosed = true; say('m', 'info', 'لا أستطيع الضغط أكثر… الهواء يقاوم! اقرأ الحجم الجديد.'); return; }
+        else say('m', 'info', 'الهواء لا ينضغط أكثر من ذلك.');
+      }
+      st.where = 'syr'; this.drawScene(); this.drawSteps(); return;
+    }
+    st.acts[k] = true; st.where = k;
+    const msg = { cup: 'لاحظ: بقي شكل القطعة كما هو.', bowl: t === 'wood' ? 'لاحظ: بقي شكل القطعة كما هو.' : 'لاحظ: أخذ الماء شكل الصحن.', box: 'لاحظ: أخذ الماء شكل العلبة.', ruler: 'أعدنا القطعة إلى المسطرة.', cyl: 'أعدنا الماء إلى الكأس المدرّجة.' }[k];
+    say('m', 'info', msg);
+    if (this.moved()) st.step = Math.max(st.step, 2);
+    this.drawScene(); this.drawSteps();
+  },
+  animateSyringe(from, to) {
+    const st = this.s.air; let v = from;
+    const iv = setInterval(() => { v -= 1; $('scene').innerHTML = this.syringe(v, st.closed); if (v <= to) { clearInterval(iv); st.step = Math.max(st.step, 2); this.drawSteps(); } }, 40);
+  },
+  squeeze() { const st = this.s.air; st.squeezed = !st.squeezed; st.where = 'balloon'; this.drawScene(); say('m', 'info', st.squeezed ? 'تغيّر شكل البالون عندما ضغطناه، والهواء ما زال يملؤه كله.' : 'عاد البالون إلى شكله.'); },
+  sym(k) {
+    const t = this.s.tab, st = this.s[t];
+    if (st.step < 3) return;
+    if (k !== symOf(st.before, st.after)) return say('m', 'no', 'قارن من المنزلة الكبرى، وتذكّر أن فتحة الرمز تتجه نحو العدد الأكبر.');
+    st.sym = k; st.step = 4; say('m', 'ok', 'رمز صحيح!'); this.drawSteps();
+  },
+  mark(f, v) { const st = this.s[this.s.tab]; if (st.step < 4) return; st[f] = v; this.drawSteps(); },
+  finish() {
+    const t = this.s.tab, st = this.s[t];
+    if (st.step < 4 || st.shape === null || st.volm === null) return say('m', 'no', 'أكمل ملاحظة الشكل والحجم أولًا.');
+    if (st.volm === (st.before === st.after)) return say('m', 'no', 'انظر إلى قراءتيك: هل هما متساويتان؟ ماذا يعني ذلك عن الحجم؟');
+    st.done = true;
+    const next = Object.keys(ST).find(k => !this.s[k].done);
+    if (next) { this.s.tab = next; this.render(); say('m', 'ok', 'أحسنتم! انتقلوا إلى: ' + ST[next].name); }
+    else this.sheet();
+  },
+  sheet() {
+    const rows = Object.keys(ST).map(k => { const s = this.s[k]; return `<tr><td>${ST[k].ico} ${ST[k].name}</td><td>${ar(s.before)} ${ST[k].unit}</td><td>${ar(s.after)} ${ST[k].unit}</td>
+      <td>${ar(s.before)} <span class="ltr">${SYM[s.sym]}</span> ${ar(s.after)}</td><td>${s.shape ? '✓' : '✗'}</td><td>${s.volm ? '✓' : '✗'}</td></tr>`; }).join('');
+    const ok = this.s.prediction === 'same';
+    const sel = (id, opts) => `<select id="${id}"><option value="">……</option>${opts.map(o => `<option>${o}</option>`).join('')}</select>`;
+    const states = [['wood', 'الصلبة'], ['water', 'السائلة'], ['air', 'الغازية']];
+    app.innerHTML = `
+    <div class="card"><h2>📋 ورقة بياناتنا</h2>
+      <p><b>توقّعنا:</b> حجم الماء في الصحن ${this.s.prediction === 'same' ? 'لن يتغيّر' : 'سيتغيّر'} – <b>هل تحقّق توقعنا؟</b> ${ok ? 'نعم ✓' : 'لا، فالقراءتان متساويتان؛ نعدّل توقعنا.'}</p>
+      <table class="data"><tr><th>المادة</th><th>قبل النقل</th><th>بعد النقل</th><th>المقارنة</th><th>تغيّر الشكل؟</th><th>تغيّر الحجم؟</th></tr>${rows}</table>
+    </div>
+    <div class="card"><h3>نستنتج</h3>
+      ${states.map(([k, n]) => `<p>المادة ${n} (${ST[k].name}) شكلها ${sel('c-' + k + '-s', ['ثابت', 'غير ثابت'])} وحجمها ${sel('c-' + k + '-v', ['ثابت', 'غير ثابت'])}.</p>`).join('')}
+      <p>والدليل أن قراءة الماء قبل النقل ${sel('c-ev', ['تساوي', 'أكبر من', 'أصغر من'])} قراءته بعد النقل.</p>
+      <p class="bank">كلمات تساعدني: ثابت – غير ثابت – أكبر من – أصغر من – يساوي</p>
+      <button class="btn green" onclick="Lab.check()">تحقّق من استنتاجنا</button>
+      <div id="m" class="msg"></div>
+    </div>
+    <p style="text-align:center"><button class="btn alt" onclick="Lab.render()">← العودة إلى المختبر</button></p>`;
+  },
+  check() {
+    const want = { 'c-wood-s': 'ثابت', 'c-wood-v': 'ثابت', 'c-water-s': 'غير ثابت', 'c-water-v': 'ثابت', 'c-air-s': 'غير ثابت', 'c-air-v': 'غير ثابت', 'c-ev': 'تساوي' };
+    const wrong = Object.keys(want).filter(id => $(id).value !== want[id]);
+    wrong.forEach(id => $(id).style.borderColor = '#c0392b');
+    Object.keys(want).filter(id => !wrong.includes(id)).forEach(id => $(id).style.borderColor = '#2e8b57');
+    if (wrong.length) say('m', 'no', 'راجعوا الخانات الحمراء، واستعينوا بعلامتي (✓) و(✗) في الجدول.');
+    else say('m', 'ok', 'استنتاج مدعوم بالبيانات! يستعد المتحدث لعرضه على الصف.');
+  }
+};
+
+/* =========================================================
+   3) صنّف حمولة أحمد
+   ========================================================= */
+const Sort = {
+  items: [
+    { e: '🪵', n: 'قطعة خشبية', c: 's' }, { e: '🪨', n: 'حجر', c: 's' }, { e: '🧊', n: 'مكعب ثلج', c: 's' },
+    { e: '💧', n: 'ماء', c: 'l' }, { e: '🥛', n: 'حليب', c: 'l' }, { e: '🍯', n: 'عسل', c: 'l' },
+    { e: '🎈', n: 'هواء البالون', c: 'g' }, { e: '♨️', n: 'بخار الماء', c: 'g' }, { e: '🚲', n: 'هواء إطار الدراجة', c: 'g' }
+  ],
+  bins: { s: 'صلبة', l: 'سائلة', g: 'غازية' },
+  hints: { s: 'هل يحافظ على شكله إذا وضعناه في وعاء آخر؟ إذن هو صلب.', l: 'هل يأخذ شكل الإناء مع بقاء حجمه؟ إذن هو سائل.', g: 'هل ينتشر ويملأ الوعاء كله؟ إذن هو غاز.' },
+  start() { this.left = this.items.map((x, i) => i).sort(() => Math.random() - .5); this.placed = { s: [], l: [], g: [] }; this.sel = null; this.render(); },
+  render() {
+    if (!this.left.length) return this.why();
+    app.innerHTML = `
+    <div class="card"><h2>🧺 صنّف المواد: صلبة أم سائلة أم غازية؟</h2>
+      <p class="muted">اضغط على المادة، ثم اضغط على السلة المناسبة.</p>
+      <div class="items">${this.left.map(i => `<button class="item ${this.sel === i ? 'sel' : ''}" onclick="Sort.pick(${i})"><span class="e">${this.items[i].e}</span>${this.items[i].n}</button>`).join('')}</div>
+      <div class="bins">${Object.keys(this.bins).map(b => `<button class="bin ${this.sel !== null ? 'ready' : ''}" onclick="Sort.drop('${b}')"><b>مواد ${this.bins[b]}</b><div class="in">${this.placed[b].map(i => this.items[i].e).join(' ')}</div></button>`).join('')}</div>
+      <div id="m" class="msg"></div>
+    </div>`;
+  },
+  pick(i) { this.sel = i; this.render(); },
+  drop(b) {
+    if (this.sel === null) return;
+    const it = this.items[this.sel];
+    if (it.c === b) { this.placed[b].push(this.sel); this.left = this.left.filter(x => x !== this.sel); this.sel = null; this.render(); say('m', 'ok', 'صحيح! ' + it.n + ' مادة ' + this.bins[b] + '.'); }
+    else { this.render(); say('m', 'no', 'فكّر مرة أخرى في ' + it.n + ': ' + this.hints[it.c]); }
+  },
+  qs: [
+    { q: 'لماذا انسكب ماء أحمد؟', o: ['لأنه سائل شكله غير ثابت، فيجري ويأخذ شكل المكان الذي يصل إليه.', 'لأن حجم الماء يزيد أثناء النقل.', 'لأن الماء مادة صلبة.'], a: 0 },
+    { q: 'لماذا تسرّب الهواء من البالونات؟', o: ['لأن شكل الهواء ثابت.', 'لأنه غاز جسيماته تتحرك بحرية، فيخرج من أي فتحة.', 'لأن الهواء أثقل من البالون.'], a: 1 },
+    { q: 'لماذا سقطت الألعاب الخشبية دون أن يتغيّر شكلها؟', o: ['لأن حجمها تغيّر أثناء النقل.', 'لأنها مادة سائلة.', 'لأنها مادة صلبة شكلها ثابت، لكنها لم تكن مثبّتة.'], a: 2 }
+  ],
+  why(k = 0) {
+    if (k >= this.qs.length) {
+      app.innerHTML = `<div class="card" style="text-align:center"><h2>🎉 فهمنا ما حدث لحمولة أحمد</h2><p>هذه الخصائص ستساعدنا في تصميم حاملة مناسبة لكل مادة.</p><button class="btn" onclick="go('home')">الرئيسية</button></div>`;
+      return;
+    }
+    const q = this.qs[k];
+    app.innerHTML = `<div class="card"><h2>لماذا حدث ذلك لحمولة أحمد؟ (${ar(k + 1)} من ${ar(this.qs.length)})</h2><h3>${q.q}</h3>
+      ${q.o.map((o, i) => `<button class="btn opt" onclick="Sort.ans(${k},${i})">${o}</button>`).join('')}<div id="m" class="msg"></div></div>`;
+  },
+  ans(k, i) {
+    if (i === this.qs[k].a) { say('m', 'ok', 'أحسنت!'); setTimeout(() => this.why(k + 1), 900); }
+    else say('m', 'no', 'تذكّر خصائص شكل المادة وحجمها، وحاول مرة أخرى.');
+  }
+};
+
+/* =========================================================
+   4) بطاقة الخروج الفردية المتمايزة
+   ========================================================= */
+const Exit = {
+  levels: {
+    green: { name: 'الخضراء', cls: 'lvl-green' },
+    blue: { name: 'الزرقاء', cls: 'lvl-blue' },
+    orange: { name: 'البرتقالية', cls: 'lvl-orange' }
+  },
+  start() {
+    this.r = { name: '', lvl: null, res: {}, self: {} };
+    app.innerHTML = `<div class="card"><h2>🎫 بطاقة الخروج</h2>
+      <p>اكتب اسمك: <input class="name" id="nm"></p>
+      <p>اختر لون بطاقتك كما أخبرك المعلم:</p>
+      <button class="btn green" onclick="Exit.begin('green')">الخضراء</button>
+      <button class="btn" onclick="Exit.begin('blue')">الزرقاء</button>
+      <button class="btn orange" onclick="Exit.begin('orange')">البرتقالية</button>
+      <div id="m" class="msg"></div></div>`;
+  },
+  begin(l) {
+    const n = $('nm').value.trim(); if (!n) return say('m', 'no', 'اكتب اسمك أولًا.');
+    this.r.name = n; this.r.lvl = l; this.render();
+  },
+  note(q, ok) { if (!(q in this.r.res)) this.r.res[q] = ok ? 'first' : 'retry'; else if (ok && this.r.res[q] === 'retry') this.r.res[q] = 'fixed'; },
+  render() {
+    const L = this.levels[this.r.lvl];
+    let sci = '', math = '';
+    if (this.r.lvl === 'green') {
+      sci = `<p><b>العلوم:</b> صِل كل مادة بحالتها.</p>` + [['wood', 'القطعة الخشبية'], ['water', 'الماء'], ['air', 'الهواء']].map(([k, n]) =>
+        `<p>${n}: <select id="g-${k}"><option value="">……</option><option>صلبة</option><option>سائلة</option><option>غازية</option></select></p>`).join('') +
+        `<button class="btn" onclick="Exit.cG()">تحقّق</button><div id="ms" class="msg"></div>`;
+      math = `<p><b>الرياضيات:</b> ضع الرمز المناسب.</p><div class="compare" style="font-size:32px"><span>${ar(250)} مل</span><span class="hole" id="h1"></span><span>${ar(250)} مل</span></div>
+        <p style="text-align:center">${symButtons('x', 'Exit.mSym')}</p><div id="mm" class="msg"></div>`;
+    } else if (this.r.lvl === 'blue') {
+      sci = `<p><b>العلوم:</b> أكمل بـ (ثابت / غير ثابت):</p><p>الماء شكله <select id="b-s"><option value="">……</option><option>ثابت</option><option>غير ثابت</option></select> وحجمه <select id="b-v"><option value="">……</option><option>ثابت</option><option>غير ثابت</option></select>.</p>
+        <button class="btn" onclick="Exit.cB()">تحقّق</button><div id="ms" class="msg"></div>`;
+      math = `<p><b>الرياضيات:</b> قرأ أحمد ${ar(500)} مل قبل النقل و${ar(450)} مل بعده. ضع الرمز:</p><div class="compare" style="font-size:32px"><span>${ar(500)}</span><span class="hole" id="h1"></span><span>${ar(450)}</span></div>
+        <p style="text-align:center">${symButtons('x', 'Exit.mSym')}</p>
+        <p>ماذا حدث للماء؟ <select id="b-w"><option value="">……</option><option>انسكب جزء منه</option><option>زادت كميته</option><option>لم يتغيّر</option></select> <button class="btn" onclick="Exit.cBW()">تحقّق</button></p><div id="mm" class="msg"></div>`;
+    } else {
+      sci = `<p><b>العلوم:</b> لماذا يملأ الهواء البالون كله، بينما تحافظ القطعة الخشبية على شكلها؟</p>
+        ${['جسيمات الغاز متباعدة وتتحرك بحرية فتملأ البالون، وجسيمات الصلب متراصة فيبقى شكله ثابتًا.', 'جسيمات الغاز متراصة، وجسيمات الصلب متباعدة.', 'لأن الهواء أثقل من الخشب.'].map((o, i) => `<button class="btn opt" onclick="Exit.cO(${i})">${o}</button>`).join('')}<div id="ms" class="msg"></div>`;
+      math = `<p><b>الرياضيات:</b> في المحقنة ${ar(60)} مل من الهواء، وبعد الضغط أصبح <input class="num" id="o-n" inputmode="numeric"> مل. اكتب عددًا مناسبًا، ثم ضع الرمز:</p>
+        <div class="compare" style="font-size:32px"><span>${ar(60)}</span><span class="hole" id="h1"></span><span id="o-show">…</span></div>
+        <p style="text-align:center">${symButtons('x', 'Exit.mSym')}</p><div id="mm" class="msg"></div>`;
+    }
+    app.innerHTML = `<div class="card ${L.cls}"><h2>بطاقة الخروج ${L.name} – ${this.r.name}</h2>
+      <div class="q">${sci}</div><hr><div class="q">${math}</div><hr>
+      <h3>أقيّم نفسي</h3>
+      <p>أستطيع أن أذكر خاصية لكل حالة من حالات المادة: <button class="btn alt" id="s1-a" onclick="Exit.self(1,'a')">😊 بثقة</button><button class="btn alt" id="s1-b" onclick="Exit.self(1,'b')">🤔 أحتاج إلى مساعدة</button></p>
+      <p>أستطيع أن أقارن قراءتين بالرموز: <button class="btn alt" id="s2-a" onclick="Exit.self(2,'a')">😊 بثقة</button><button class="btn alt" id="s2-b" onclick="Exit.self(2,'b')">🤔 أحتاج إلى مساعدة</button></p>
+      <p style="text-align:center"><button class="btn green" onclick="Exit.finish()">أنهيت البطاقة</button></p><div id="mf" class="msg"></div></div>`;
+  },
+  cG() {
+    const ok = $('g-wood').value === 'صلبة' && $('g-water').value === 'سائلة' && $('g-air').value === 'غازية';
+    this.note('sci', ok); say('ms', ok ? 'ok' : 'no', ok ? 'أحسنت!' : 'تذكّر: أي مادة تحافظ على شكلها؟ وأيها تأخذ شكل الإناء؟ وأيها تملأ الوعاء كله؟');
+  },
+  cB() {
+    const ok = $('b-s').value === 'غير ثابت' && $('b-v').value === 'ثابت';
+    this.note('sci', ok); say('ms', ok ? 'ok' : 'no', ok ? 'أحسنت!' : 'ارجع إلى قراءة الماء قبل النقل وبعده، وإلى شكله في الصحن.');
+  },
+  cBW() {
+    const ok = $('b-w').value === 'انسكب جزء منه';
+    this.note('math2', ok); say('mm', ok ? 'ok' : 'no', ok ? 'صحيح! القراءة بعد النقل أصغر، فقد انسكب جزء من الماء.' : 'القراءة بعد النقل أصغر من القراءة قبله. ماذا يعني ذلك؟');
+  },
+  cO(i) {
+    const ok = i === 0; this.note('sci', ok);
+    say('ms', ok ? 'ok' : 'no', ok ? 'أحسنت! استخدمت فكرة الجسيمات.' : 'تذكّر: كيف تكون جسيمات الغاز؟ وكيف تكون جسيمات الصلب؟');
+  },
+  mSym(k) {
+    let a, b;
+    if (this.r.lvl === 'green') { a = 250; b = 250; }
+    else if (this.r.lvl === 'blue') { a = 500; b = 450; }
+    else {
+      const n = parseNum($('o-n').value);
+      if (isNaN(n) || n <= 0 || n >= 60) return say('mm', 'no', 'عند الضغط يصبح حجم الهواء أقل من ' + ar(60) + '. اكتب عددًا مناسبًا.');
+      $('o-show').textContent = ar(n); a = 60; b = n;
+    }
+    const ok = k === symOf(a, b); this.note('math', ok);
+    if (ok) $('h1').innerHTML = `<span class="ltr">${SYM[k]}</span>`;
+    say('mm', ok ? 'ok' : 'no', ok ? 'رمز صحيح!' : 'ابدأ المقارنة من المنزلة الكبرى، وفتحة الرمز نحو العدد الأكبر.');
+  },
+  self(n, v) { this.r.self[n] = v; $(`s${n}-a`).className = 'btn ' + (v === 'a' ? '' : 'alt'); $(`s${n}-b`).className = 'btn ' + (v === 'b' ? '' : 'alt'); },
+  finish() {
+    const need = ['sci', 'math'].concat(this.r.lvl === 'blue' ? ['math2'] : []);
+    const solved = q => this.r.res[q] === 'first' || this.r.res[q] === 'fixed';
+    if (!need.every(solved)) return say('mf', 'no', 'أجب عن جميع الأسئلة حتى تظهر لك علامة الصح.');
+    if (!this.r.self[1] || !this.r.self[2]) return say('mf', 'no', 'لوّن تقييمك الذاتي أولًا.');
+    const lab = { sci: 'سؤال العلوم', math: 'سؤال الرياضيات', math2: 'ماذا حدث للماء؟' };
+    const st = q => this.r.res[q] === 'first' ? '✓ من المحاولة الأولى' : '✓ بعد التغذية الراجعة';
+    const sf = v => v === 'a' ? '😊 بثقة' : '🤔 أحتاج إلى مساعدة';
+    app.innerHTML = `<div class="card ${this.levels[this.r.lvl].cls}"><h2>✅ أنهيت البطاقة – أرِ المعلم هذه الشاشة</h2>
+      <table class="data"><tr><th>التلميذ</th><td>${this.r.name}</td></tr><tr><th>البطاقة</th><td>${this.levels[this.r.lvl].name}</td></tr>
+      ${need.map(q => `<tr><th>${lab[q]}</th><td>${st(q)}</td></tr>`).join('')}
+      <tr><th>خصائص حالات المادة</th><td>${sf(this.r.self[1])}</td></tr><tr><th>المقارنة بالرموز</th><td>${sf(this.r.self[2])}</td></tr></table>
+      <p style="text-align:center"><button class="btn alt" onclick="Exit.start()">تلميذ جديد</button></p></div>`;
+  }
+};
+
+route();
+</script>
+</body>
+</html>
